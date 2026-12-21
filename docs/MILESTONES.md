@@ -2,7 +2,7 @@
 
 | # | Milestone | Exit criterion | State |
 |---|---|---|---|
-| M1 | Phase 1 foundation: launcher, SAF import, ZIP extraction, PE analysis, engine detection, reports | App installs and analyzes a real game folder on the target phone; analyzer unit tests pass in CI | Analyzer, engine detection, reports, ZIP importer: compiled and 17 unit tests pass on a JVM, and the PE parser was run on real x86/x64/ARM64 EXEs. **Not yet verified**: Compose UI, SAF import, library storage, Gradle/APK build, anything on a device |
+| M1 | Phase 1 foundation: launcher, SAF import, ZIP extraction, PE analysis, engine detection, reports | App installs and analyzes a real game folder on the target phone; analyzer unit tests pass in CI | CI green (unit tests + debug APK). User reports the APK works on the TECNO Spark Go 2024. Not yet recorded: which games/engines were tried and whether reports looked right |
 | M1.1 | 7Z and RAR extraction | Large 7z/rar imports work | Not started (needs a library decision; see below) |
 | M2 | Native build infrastructure: NDK/CMake integration, dependency cache, build logs, low-memory mode, `BuildBackend` interface | A hello-world ARM64 `.so` builds through the pipeline | Not started |
 | M3 | First port: OpenSpades | Compiled, launched and played on the target phone | Not started |

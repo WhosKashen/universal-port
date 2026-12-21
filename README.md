@@ -2,7 +2,7 @@
 
 An Android app (Kotlin + NDK) for importing your own Windows PC games, analyzing them, and working toward **native ARM64 Android ports**. No Wine, Box64, Winlator or emulation.
 
-> **Status: early.** Phase 1 source exists. The analysis and ZIP-extraction logic compiles and passes its unit tests on a JVM. The Android app itself (UI, folder import, APK build) has not been built or run on a device yet. Nothing is "supported" yet. See [docs/MILESTONES.md](docs/MILESTONES.md).
+> **Status: early.** Phase 1 source exists. The analysis and ZIP-extraction logic compiles and passes its unit tests on a JVM. CI builds the APK and the tests pass; the app has been confirmed to run on a real ARM64 phone, but only lightly tested. Nothing is "supported" yet. See [docs/MILESTONES.md](docs/MILESTONES.md).
 
 ## What it does today (Phase 1)
 

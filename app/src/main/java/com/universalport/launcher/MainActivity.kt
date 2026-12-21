@@ -15,6 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -22,10 +26,30 @@ import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
     private val vm: LauncherViewModel by viewModels()
+    private val cvm: ComponentsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { Screen(vm) } }
+        setContent { MaterialTheme { Tabs(vm, cvm) } }
+    }
+}
+
+@Composable
+private fun Tabs(vm: LauncherViewModel, cvm: ComponentsViewModel) {
+    var tab by rememberSaveable { mutableStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        TabRow(selectedTabIndex = tab) {
+            listOf("Games", "Components", "Settings").forEachIndexed { i, t ->
+                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) })
+            }
+        }
+        Surface(Modifier.weight(1f)) {
+            when (tab) {
+                0 -> Screen(vm)
+                1 -> ComponentsScreen(cvm)
+                else -> SettingsScreen(cvm)
+            }
+        }
     }
 }
 

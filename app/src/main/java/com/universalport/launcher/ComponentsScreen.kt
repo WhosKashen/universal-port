@@ -19,7 +19,7 @@ fun ComponentsScreen(vm: ComponentsViewModel) {
                 Column(Modifier.padding(12.dp)) {
                     Text("This device (detected)", style = MaterialTheme.typography.titleSmall)
                     Text("ABIs: ${d.abis.joinToString()} · Android ${d.androidRelease} (API ${d.androidApi})")
-                    Text("CPU cores: ${d.cpuCores} · RAM: ${d.totalRamBytes / 1_000_000} MB · Free: ${d.freeStorageBytes / 1_000_000} MB")
+                    Text("CPU: ${d.socModel ?: "chip name not reported"} · ${d.cpuCores} cores · RAM: ${d.totalRamBytes / 1_000_000} MB · Free: ${d.freeStorageBytes / 1_000_000} MB")
                     Text("GPU: ${d.glRenderer ?: "not detected"} (${d.gpuVendor ?: "vendor unknown"})")
                     Text("OpenGL ES: ${d.glVersion ?: "not detected"} · Vulkan: ${d.vulkanVersion ?: "not reported"}")
                     d.notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -43,7 +43,7 @@ fun ComponentsScreen(vm: ComponentsViewModel) {
                     Column(Modifier.padding(12.dp)) {
                         Text("${r.manifest.name} ${r.manifest.version}", style = MaterialTheme.typography.titleMedium)
                         Text(r.manifest.description, style = MaterialTheme.typography.bodySmall)
-                        Text("${r.manifest.sizeBytes / 1_000_000} MB · ${r.state.name.lowercase().replace('_', ' ')} · ${r.compat.state.name.lowercase()}")
+                        Text("${formatSize(r.manifest.sizeBytes)} · ${r.state.name.lowercase().replace('_', ' ')} · ${r.compat.state.name.lowercase()}")
                         Text(r.compat.reason, style = MaterialTheme.typography.bodySmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val canInstall = r.state == InstallState.AVAILABLE || r.state == InstallState.UPDATE_AVAILABLE
@@ -78,4 +78,11 @@ private fun SwitchRow(label: String, value: Boolean, onChange: (Boolean) -> Unit
         Text(label, Modifier.weight(1f))
         Switch(checked = value, onCheckedChange = onChange)
     }
+}
+
+fun formatSize(bytes: Long): String = when {
+    bytes < 1_000 -> "$bytes B"
+    bytes < 1_000_000 -> "%.1f KB".format(bytes / 1_000.0)
+    bytes < 1_000_000_000 -> "%.1f MB".format(bytes / 1_000_000.0)
+    else -> "%.2f GB".format(bytes / 1_000_000_000.0)
 }

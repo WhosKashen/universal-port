@@ -13,3 +13,5 @@ workspaces/
 *.zip
 *.7z
 *.rar
+tools/*.b64
+*.pk8*

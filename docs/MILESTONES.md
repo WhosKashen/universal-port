@@ -16,9 +16,9 @@ The owner decided to add an **optional Windows-compatibility backend (Wine + Box
 
 | # | Milestone | Exit criterion | State |
 |---|---|---|---|
-| C1 | Component engine: manifest parser, SHA-256 + ECDSA verification, dependency/conflict resolver, safe ZIP extraction, transactional installer with version switch, disable, uninstall, cleanup | Unit tests pass in CI | Source and tests written. **Not yet compiled or run**: the authoring sandbox could not reach Maven Central. CI result is the first real check |
-| C2 | Repository client + resumable downloader (OkHttp/WorkManager), Room-backed state, Components/Downloads UI | Real download of a harmless test package on the phone | Not started |
-| C3 | Settings screen (persistent), runtime device detection (Vulkan/GLES/ABI/storage) | Values shown correctly on the TECNO Spark Go 2024 | Not started |
+| C1 | Component engine: manifest parser, SHA-256 + ECDSA verification, dependency/conflict resolver, safe ZIP extraction, transactional installer with version switch, disable, uninstall, cleanup | Unit tests pass in CI | Done: compiled and 12+ unit tests pass in CI |
+| C2 | Repository client + resumable downloader, Components UI | Real download of a harmless test package on the phone | Code done; resume, signature and end-to-end install pass CI tests against a local test server. Uses HttpURLConnection, not OkHttp/WorkManager/Room yet (no background downloads, no Downloads tab). **Not tried on the phone**: no repository is published, `RepoConfig` is empty |
+| C3 | Settings screen (persistent), runtime device detection (Vulkan/GLES/ABI/storage) | Values shown correctly on the TECNO Spark Go 2024 | Code done and builds; minimal settings (5 switches). Not yet checked on the phone. Vulkan extensions not read |
 | C4 | Wine/Box64 packages (real upstream releases, real checksums, real signing key) | Components install; backend still reports unavailable until a game launches | Not started. No component URLs or checksums exist yet and none will be invented |
 
 ## Open decisions

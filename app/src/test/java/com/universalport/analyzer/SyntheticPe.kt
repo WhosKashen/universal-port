@@ -30,7 +30,7 @@ object SyntheticPe {
         buf.putInt(opt + if (plus) 108 else 92, 16)
         val dirBase = opt + if (plus) 112 else 96
         buf.putInt(dirBase + 8, va); buf.putInt(dirBase + 12, descBytes) // import directory (index 1)
-        buf.put(secTable, ".idata".toByteArray())
+        buf.position(secTable); buf.put(".idata".toByteArray())
         buf.putInt(secTable + 8, secSize); buf.putInt(secTable + 12, va)
         buf.putInt(secTable + 16, secSize); buf.putInt(secTable + 20, rawPtr)
         for ((i, rva) in nameRvas.withIndex()) buf.putInt(rawPtr + i * 20 + 12, rva)

@@ -1,0 +1,14 @@
+name: Native pipeline smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths: ["build-system/**", "scripts/**", ".github/workflows/native-smoke.yml"]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ARM64 shared library with the NDK
+        run: scripts/build-native.sh build-system/cmake/smoke "$RUNNER_TEMP/smoke"
+      - name: Verify it is really AArch64
+        run: scripts/verify-elf-arch.sh "$RUNNER_TEMP/smoke/cmake/libup_smoke.so"

@@ -15,3 +15,4 @@ workspaces/
 *.rar
 tools/*.b64
 *.pk8*
+!docs/repo/*.zip

@@ -2,10 +2,10 @@ package com.universalport.components
 
 import java.security.PublicKey
 
-/** Where the signed catalog lives. Both empty until the owner publishes a repository; the UI says so. */
+/** Test repository on this repo's component-manager branch, signed with a TEST key. Replace key and URL before shipping real components. */
 object RepoConfig {
-    const val INDEX_URL = ""
-    const val PUBLIC_KEY_X509_B64 = ""
+    const val INDEX_URL = "https://raw.githubusercontent.com/WhosKashen/universal-port/component-manager/docs/repo/index.json"
+    const val PUBLIC_KEY_X509_B64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAELQZ4D2+MxuCYJnfBqQWzD8PB+PxrIe4cqRGIn+QNGbwxDZLMvsv7UX4fUZFTj1zXsH46nTX0SegWjxsHx4dh8g=="
     val configured get() = INDEX_URL.isNotBlank() && PUBLIC_KEY_X509_B64.isNotBlank()
 }
 

@@ -1,0 +1,15 @@
+.gradle/
+build/
+*.apk
+*.aab
+local.properties
+.idea/
+*.iml
+.cxx/
+# Imported games and build outputs must never be committed
+library/
+games/
+workspaces/
+*.zip
+*.7z
+*.rar

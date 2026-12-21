@@ -10,7 +10,22 @@
 | M5 | Specialized: Live2D, Ren'Py, RPG Maker, then Unity/Unreal feasibility | Per adapter | Not started |
 | M6 | Testing, optimization, backup/restore, device matrix | Presets and diagnostics verified on hardware | Not started |
 
+## Direction change (2026-12-22)
+
+The owner decided to add an **optional Windows-compatibility backend (Wine + Box64)** next to the native-port path, plus a Winlator-style signed component manager (see the master prompt). The native-port work above stays. The compatibility path is always labelled as translation, never as a native port.
+
+| # | Milestone | Exit criterion | State |
+|---|---|---|---|
+| C1 | Component engine: manifest parser, SHA-256 + ECDSA verification, dependency/conflict resolver, safe ZIP extraction, transactional installer with version switch, disable, uninstall, cleanup | Unit tests pass in CI | Source and tests written. **Not yet compiled or run**: the authoring sandbox could not reach Maven Central. CI result is the first real check |
+| C2 | Repository client + resumable downloader (OkHttp/WorkManager), Room-backed state, Components/Downloads UI | Real download of a harmless test package on the phone | Not started |
+| C3 | Settings screen (persistent), runtime device detection (Vulkan/GLES/ABI/storage) | Values shown correctly on the TECNO Spark Go 2024 | Not started |
+| C4 | Wine/Box64 packages (real upstream releases, real checksums, real signing key) | Components install; backend still reports unavailable until a game launches | Not started. No component URLs or checksums exist yet and none will be invented |
+
 ## Open decisions
+
+* **Repository signing key and hosting**: someone must generate the ECDSA P-256 key pair and host the signed index. The app only embeds the public key.
+* **Which Wine/Box64 builds to ship** and their licenses (LGPL/MIT mix) must be checked before packaging.
+* **Mali-G57**: Turnip is Adreno-only and is gated by the resolver's GPU vendor check; Panfrost/PanVK need on-device validation before being offered.
 
 * **7Z/RAR**: `commons-compress` (Apache-2.0) handles 7z (pure Java, slow on huge archives). RAR needs a native library; `unrar` has a restrictive license that forbids building a RAR compressor but allows extraction, and its compatibility with this project's eventual license must be checked. Until decided, the importer rejects 7Z/RAR with a clear message rather than pretending.
 * **Project license**: deliberately not chosen yet (per the spec). Choose before accepting outside contributions.

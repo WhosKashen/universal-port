@@ -1,6 +1,6 @@
 # Universal Port
 
-An Android app (Kotlin + NDK) for importing your own Windows PC games, analyzing them, and working toward **native ARM64 Android ports**. No Wine, Box64, Winlator or emulation.
+An Android app (Kotlin + NDK) for importing your own Windows PC games, analyzing them, and working toward **native ARM64 Android ports**. As of 2026-12-22 it is also growing an **optional** Windows-compatibility backend (Wine + Box64) with a signed component manager. Translation-based execution is always labelled as such, never as a native port.
 
 > **Status: early.** Phase 1 source exists. The analysis and ZIP-extraction logic compiles and passes its unit tests on a JVM. CI builds the APK and the tests pass; the app has been confirmed to run on a real ARM64 phone, but only lightly tested. Nothing is "supported" yet. See [docs/MILESTONES.md](docs/MILESTONES.md).
 

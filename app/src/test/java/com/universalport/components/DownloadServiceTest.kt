@@ -1,6 +1,5 @@
 package com.universalport.components
 
-import com.sun.net.httpserver.HttpServer
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -8,7 +7,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.net.InetSocketAddress
 import java.security.KeyPairGenerator
 import java.security.Signature
 import java.util.Base64
@@ -17,7 +15,8 @@ import java.util.zip.ZipOutputStream
 
 class DownloadServiceTest {
     @get:Rule val tmp = TemporaryFolder()
-    private lateinit var server: HttpServer
+    private lateinit var server: TinyServer
+    private var extra: Map<String, ByteArray> = emptyMap()
     private var payload = ByteArray(0)
     private var honorRange = true
     private val kp = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()
@@ -25,23 +24,18 @@ class DownloadServiceTest {
 
     @Before fun start() {
         payload = ByteArray(300_000) { (it % 251).toByte() }
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/f") { ex ->
-            val range = ex.requestHeaders.getFirst("Range")
-            if (range != null && honorRange) {
-                val from = range.removePrefix("bytes=").removeSuffix("-").toInt()
-                ex.sendResponseHeaders(206, (payload.size - from).toLong())
-                ex.responseBody.use { it.write(payload, from, payload.size - from) }
-            } else {
-                ex.sendResponseHeaders(200, payload.size.toLong())
-                ex.responseBody.use { it.write(payload) }
+        server = TinyServer { path, from ->
+            val body = extra[path.removePrefix("/")]
+            when {
+                body != null -> 200 to body
+                from != null && honorRange -> 206 to payload.copyOfRange(from, payload.size)
+                else -> 200 to payload
             }
         }
-        server.start()
     }
-    @After fun stop() = server.stop(0)
+    @After fun stop() = server.stop()
 
-    private val url get() = "http://127.0.0.1:${server.address.port}/f"
+    private val url get() = "http://127.0.0.1:${server.port}/f"
 
     @Test fun downloadsFully() {
         val dest = File(tmp.root, "a.bin")
@@ -93,10 +87,9 @@ class DownloadServiceTest {
         fun zipBytes(name: String): ByteArray = java.io.ByteArrayOutputStream().also { bo ->
             ZipOutputStream(bo).use { z -> z.putNextEntry(ZipEntry(name)); z.write(1); z.closeEntry() } }.toByteArray()
         val pkgs = mapOf("base" to zipBytes("b.txt"), "top" to zipBytes("t.txt"))
-        server.removeContext("/f")
-        for ((id, bytes) in pkgs) server.createContext("/$id") { ex -> ex.sendResponseHeaders(200, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) } }
+        extra = pkgs
         fun m(id: String, deps: List<Dependency>) = ComponentManifest(id, id, "1.0.0", ComponentCategory.TEST, "d", "arm64-v8a", 26,
-            emptyList(), deps, emptyList(), "http://127.0.0.1:${server.address.port}/$id",
+            emptyList(), deps, emptyList(), "http://127.0.0.1:${server.port}/$id",
             java.security.MessageDigest.getInstance("SHA-256").digest(pkgs[id]!!).joinToString("") { "%02x".format(it) },
             Signature.getInstance("SHA256withECDSA").run { initSign(kp.private); update(pkgs[id]!!); Base64.getEncoder().encodeToString(sign()) },
             "MIT", pkgs[id]!!.size.toLong(), "")

@@ -5,10 +5,13 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * Spike: run an x86_64 Linux program through Box64 on the phone, using a bundled glibc loader
- * (no PRoot, no Wine). Reports raw outputs; says PASS only if the x86_64 program printed its line.
+ * Spike: find out what stops glibc/Box64 from running inside the Android app sandbox.
+ * Runs a syscall probe, the glibc loader alone, then Box64 and an x86_64 test program,
+ * with and without glibc's rseq registration. Raw outputs only; PASS needs the x86_64 line.
  */
 object CompatSpike {
+    private const val NO_RSEQ = "glibc.pthread.rseq=0"
+
     fun run(ctx: Context): ExecSpikeResult {
         val dir = File(ctx.filesDir, "universalport/compat-spike")
         return try {
@@ -17,24 +20,40 @@ object CompatSpike {
             ctx.assets.open("compat-spike.zip").use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
             SafeExtractor.extract(tmp, dir)
             tmp.delete()
+            val probe = File(dir, "syscall-probe")
+            ctx.assets.open("syscall-probe").use { i -> probe.outputStream().use { o -> i.copyTo(o) } }
             dir.walkTopDown().filter { it.isFile }.forEach { it.setExecutable(true, true) }
-            val info = File(dir, "BUILDINFO.txt").readText().trim()
+
             val ld = File(dir, "lib/ld-linux-aarch64.so.1").absolutePath
             val lib = File(dir, "lib").absolutePath
             val box = File(dir, "box64").absolutePath
-            val ver = exec(dir, listOf(ld, "--library-path", lib, box, "--version"))
-            val hello = exec(dir, listOf(ld, "--library-path", lib, box, File(dir, "hello_x86").absolutePath))
-            val ok = hello.first == 0 && hello.second.contains("hello from an x86_64 program")
-            ExecSpikeResult(ok, "$info\n\n[box64 --version] exit=${ver.first}\n${ver.second}\n\n[hello_x86] exit=${hello.first}\n${hello.second}")
+            val hello = File(dir, "hello_x86").absolutePath
+            val viaLd = { args: List<String> -> listOf(ld, "--library-path", lib) + args }
+
+            val sb = StringBuilder(File(dir, "BUILDINFO.txt").readText().trim()).append("\n")
+            fun step(title: String, cmd: List<String>, env: Map<String, String> = emptyMap()): Pair<Int, String> {
+                val r = exec(dir, cmd, env)
+                val sig = if (r.first > 128) " (signal ${r.first - 128}${if (r.first == 159) " = SIGSYS, blocked by seccomp" else ""})" else ""
+                sb.append("\n[$title] exit=${r.first}$sig\n${r.second}\n")
+                return r
+            }
+            step("syscall-probe", listOf(probe.absolutePath))
+            step("ld.so --version", viaLd(listOf("--version")))
+            step("ld.so --version, rseq off", viaLd(listOf("--version")), mapOf("GLIBC_TUNABLES" to NO_RSEQ))
+            step("box64 --version, rseq off", viaLd(listOf(box, "--version")), mapOf("GLIBC_TUNABLES" to NO_RSEQ))
+            val h = step("hello_x86 via box64, rseq off", viaLd(listOf(box, hello)), mapOf("GLIBC_TUNABLES" to NO_RSEQ))
+            val ok = h.first == 0 && h.second.contains("hello from an x86_64 program")
+            ExecSpikeResult(ok, sb.toString())
         } catch (e: Throwable) {
             ExecSpikeResult(false, "${e.javaClass.simpleName}: ${e.message}")
         }
     }
 
-    private fun exec(dir: File, cmd: List<String>): Pair<Int, String> {
+    private fun exec(dir: File, cmd: List<String>, env: Map<String, String>): Pair<Int, String> {
         val pb = ProcessBuilder(cmd).directory(dir).redirectErrorStream(true)
         pb.environment()["HOME"] = dir.absolutePath
         pb.environment()["BOX64_LOG"] = "1"
+        pb.environment().putAll(env)
         val p = pb.start()
         if (!p.waitFor(30, TimeUnit.SECONDS)) { p.destroyForcibly(); return -1 to "timed out after 30 s" }
         return p.exitValue() to p.inputStream.bufferedReader().readText().trim().take(3000)

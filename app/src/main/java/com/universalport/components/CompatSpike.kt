@@ -26,7 +26,7 @@ object CompatSpike {
             val hello = exec(dir, listOf(ld, "--library-path", lib, box, File(dir, "hello_x86").absolutePath))
             val ok = hello.first == 0 && hello.second.contains("hello from an x86_64 program")
             ExecSpikeResult(ok, "$info\n\n[box64 --version] exit=${ver.first}\n${ver.second}\n\n[hello_x86] exit=${hello.first}\n${hello.second}")
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             ExecSpikeResult(false, "${e.javaClass.simpleName}: ${e.message}")
         }
     }

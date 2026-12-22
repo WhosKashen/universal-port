@@ -30,6 +30,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val crash = com.universalport.diagnostics.CrashReporter.read(this)
+        if (crash != null) {
+            // Show the saved crash first so it can be read and sent, then clear it.
+            android.app.AlertDialog.Builder(this)
+                .setTitle("The app crashed last time")
+                .setMessage(crash)
+                .setCancelable(false)
+                .setPositiveButton("Continue") { _, _ ->
+                    com.universalport.diagnostics.CrashReporter.clear(this)
+                    start()
+                }.show()
+        } else start()
+    }
+
+    private fun start() {
         setContent { MaterialTheme { Tabs(vm, cvm) } }
     }
 }

@@ -38,6 +38,9 @@ object CompatSpike {
                 return r
             }
             step("syscall-probe", listOf(probe.absolutePath))
+            val arm = File(dir, "hello_arm64").absolutePath
+            step("glibc arm64 hello (no Box64)", viaLd(listOf(arm)))
+            step("glibc arm64 hello, rseq off", viaLd(listOf(arm)), mapOf("GLIBC_TUNABLES" to NO_RSEQ))
             step("ld.so --version", viaLd(listOf("--version")))
             step("ld.so --version, rseq off", viaLd(listOf("--version")), mapOf("GLIBC_TUNABLES" to NO_RSEQ))
             step("box64 --version, rseq off", viaLd(listOf(box, "--version")), mapOf("GLIBC_TUNABLES" to NO_RSEQ))
@@ -55,7 +58,14 @@ object CompatSpike {
         pb.environment()["BOX64_LOG"] = "1"
         pb.environment().putAll(env)
         val p = pb.start()
-        if (!p.waitFor(30, TimeUnit.SECONDS)) { p.destroyForcibly(); return -1 to "timed out after 30 s" }
-        return p.exitValue() to p.inputStream.bufferedReader().readText().trim().take(3000)
+        val out = StringBuffer()
+        val reader = Thread { try { p.inputStream.bufferedReader().forEachLine { out.append(it).append('\n') } } catch (_: Exception) {} }
+        reader.start()
+        if (!p.waitFor(20, TimeUnit.SECONDS)) {
+            p.destroyForcibly(); reader.join(1000)
+            return -1 to "timed out after 20 s; partial output:\n" + out.toString().trim().take(3000)
+        }
+        reader.join(2000)
+        return p.exitValue() to out.toString().trim().take(3000)
     }
 }

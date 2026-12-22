@@ -50,6 +50,7 @@ int main(void) {
         fflush(stdout);
         pid_t p = fork();
         if (p == 0) {
+            alarm(2); /* a call that blocks forever is reported as a timeout, not a hang */
             errno = 0;
             long r = syscall(probes[i].nr, 0L, 0L, 0L, 0L, 0L, 0L);
             printf("ret=%ld errno=%d\n", r, errno);
@@ -58,7 +59,7 @@ int main(void) {
         }
         int st = 0;
         waitpid(p, &st, 0);
-        if (WIFSIGNALED(st)) printf("KILLED by signal %d%s\n", WTERMSIG(st), WTERMSIG(st) == 31 ? " (SIGSYS: blocked by seccomp)" : "");
+        if (WIFSIGNALED(st)) printf("KILLED by signal %d%s\n", WTERMSIG(st), WTERMSIG(st) == 31 ? " (SIGSYS: blocked by seccomp)" : WTERMSIG(st) == 14 ? " (SIGALRM: call blocked/waited)" : "");
     }
     return 0;
 }

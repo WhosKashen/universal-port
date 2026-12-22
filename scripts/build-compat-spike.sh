@@ -25,6 +25,7 @@ for lib in $(aarch64-linux-gnu-readelf -d "$STAGE/box64" | sed -n 's/.*Shared li
   cp -L "$SYSLIB/$lib" "$STAGE/lib/"
 done
 gcc -static -O2 "$(dirname "$0")/../build-system/compat-spike/hello_x86.c" -o "$STAGE/hello_x86"
+aarch64-linux-gnu-gcc -O2 "$(dirname "$0")/../build-system/compat-spike/hello_arm.c" -o "$STAGE/hello_arm64" -lpthread
 {
   echo "box64 tag: $BOX64_TAG"
   echo "box64 commit: $COMMIT"

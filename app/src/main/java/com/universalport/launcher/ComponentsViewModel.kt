@@ -43,7 +43,10 @@ class ComponentsViewModel(app: Application) : AndroidViewModel(app) {
             installer = ComponentInstaller(root, key, { logLines += it })
             service = ComponentService(root, installer, Downloader(), { logLines += it })
         } else { installer = null; service = null }
-        viewModelScope.launch(Dispatchers.IO) { device = DeviceDetector.detect(getApplication()) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val d = DeviceDetector.detect(getApplication())
+            withContext(Dispatchers.Main) { device = d } // Compose state must only be written on the main thread
+        }
         if (repoConfigured) refresh() else message = "No component repository is configured in this build yet, so there is nothing to download."
     }
 
@@ -71,10 +74,10 @@ class ComponentsViewModel(app: Application) : AndroidViewModel(app) {
             message = "Wi-Fi-only downloads is on and this connection is metered. Change it in Settings."
             return
         }
-        cancel = false; busyId = id; progress = 0f
+        cancel = false; lastPosted = -1f; busyId = id; progress = 0f
         viewModelScope.launch(Dispatchers.IO) {
             val dev = DeviceDetector.detect(getApplication()).toProfile()
-            val r = svc.install(id, catalog, dev, { _, d, t -> progress = if (t > 0) d.toFloat() / t else 0f }, { cancel })
+            val r = svc.install(id, catalog, dev, { _, d, t -> postProgress(if (t > 0) d.toFloat() / t else 0f) }, { cancel })
             withContext(Dispatchers.Main) {
                 busyId = null
                 message = when (r) {
@@ -84,6 +87,13 @@ class ComponentsViewModel(app: Application) : AndroidViewModel(app) {
                 rows = svc.rows(catalog, dev)
             }
         }
+    }
+
+    private var lastPosted = -1f
+    private fun postProgress(p: Float) {
+        if (p - lastPosted < 0.01f && p < 1f) return // throttle: at most ~100 updates
+        lastPosted = p
+        viewModelScope.launch(Dispatchers.Main) { progress = p }
     }
 
     fun pause() { cancel = true }

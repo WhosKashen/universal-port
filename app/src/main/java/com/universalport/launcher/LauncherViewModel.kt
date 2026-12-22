@@ -60,7 +60,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 if (!isTree && (fileName.endsWith(".7z") || fileName.endsWith(".rar")))
                     throw IllegalStateException("7Z and RAR extraction is not implemented yet. Extract the archive first and import the folder, or import a ZIP.")
                 val listener = com.universalport.importer.ProgressListener { done, cur ->
-                    progressText = "${done / 1_000_000} MB · $cur"
+                    val t = "${done / 1_000_000} MB · $cur"
+                    viewModelScope.launch(Dispatchers.Main) { progressText = t }
                 }
                 when {
                     isTree -> importer.importTree(uri, dest, cancel, listener)
@@ -72,19 +73,19 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val fp = Hashing.fingerprint(scan.entries.map { it.path to it.size })
                 if (library.list().any { it.fingerprint == fp }) {
                     library.delete(id)
-                    message = "Duplicate: a game with identical files is already imported."
+                    withContext(Dispatchers.Main) { message = "Duplicate: a game with identical files is already imported." }
                 } else {
                     val pes = FileScanner.parsePeFiles(dest, scan)
                     val name = src.name.ifBlank { lower }
                     val report = ReportBuilder.build(name, scan, pes)
                     // Analysis never sets SUCCESSFULLY_PORTED; that requires an on-device test.
                     library.save(GameEntry(id, name, report.engine.label, report.status, fp, scan.totalBytes, System.currentTimeMillis()), report)
-                    message = "Imported and analyzed: $name"
+                    withContext(Dispatchers.Main) { message = "Imported and analyzed: $name" }
                 }
             } catch (e: ImportCancelled) {
-                library.delete(id); message = "Import cancelled."
+                library.delete(id); withContext(Dispatchers.Main) { message = "Import cancelled." }
             } catch (e: Exception) {
-                library.delete(id); message = "Import failed: ${e.message}"
+                library.delete(id); withContext(Dispatchers.Main) { message = "Import failed: ${e.message}" }
             } finally {
                 withContext(Dispatchers.Main) { busy = false; progressText = "" }
                 refresh()

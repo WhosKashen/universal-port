@@ -10,7 +10,9 @@ android {
     defaultConfig {
         applicationId = "com.universalport"
         minSdk = 26
-        targetSdk = 34
+        // API 28 on purpose: Android 10+ blocks exec from app-private storage for apps targeting 29+.
+        // Needed for the Windows-compatibility backend. Sideload only; not eligible for Play Store.
+        targetSdk = 28
         versionCode = 1
         versionName = "0.1.0"
         ndk { abiFilters += listOf("arm64-v8a") }

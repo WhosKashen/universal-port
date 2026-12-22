@@ -32,6 +32,7 @@ class ComponentsViewModel(app: Application) : AndroidViewModel(app) {
     var device by mutableStateOf<DeviceInfo?>(null); private set
     var rows by mutableStateOf<List<ComponentRow>>(emptyList()); private set
     var message by mutableStateOf<String?>(null); private set
+    var spikeResult by mutableStateOf<String?>(null); private set
     var busyId by mutableStateOf<String?>(null); private set
     var progress by mutableStateOf(0f); private set
     val repoConfigured = RepoConfig.configured
@@ -93,6 +94,14 @@ class ComponentsViewModel(app: Application) : AndroidViewModel(app) {
             inst.uninstall(id)
             val dev = DeviceDetector.detect(getApplication()).toProfile()
             withContext(Dispatchers.Main) { rows = service!!.rows(catalog, dev); message = "Removed $id" }
+        }
+    }
+
+    fun runExecSpike() {
+        spikeResult = "Running..."
+        viewModelScope.launch(Dispatchers.IO) {
+            val r = com.universalport.components.ExecSpike.run(getApplication())
+            withContext(Dispatchers.Main) { spikeResult = (if (r.ok) "PASS\n" else "FAIL\n") + r.detail }
         }
     }
 

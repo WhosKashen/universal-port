@@ -68,6 +68,9 @@ fun SettingsScreen(vm: ComponentsViewModel) {
         SwitchRow("Download notifications", s.notifyDownloads) { vm.updateSettings(s.copy(notifyDownloads = it)) }
         SwitchRow("Shader cache", s.shaderCache) { vm.updateSettings(s.copy(shaderCache = it)) }
         SwitchRow("Low-end optimization (off unless you enable it)", s.lowEndEnabled) { vm.updateSettings(s.copy(lowEndEnabled = it)) }
+        Text("Diagnostics", style = MaterialTheme.typography.titleSmall)
+        OutlinedButton(onClick = vm::runExecSpike) { Text("Run executable test") }
+        vm.spikeResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         Text("Settings are saved and survive restarts. Low-end options only take effect once a backend that supports them exists.", style = MaterialTheme.typography.bodySmall)
     }
 }

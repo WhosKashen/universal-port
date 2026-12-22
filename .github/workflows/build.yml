@@ -17,6 +17,14 @@ jobs:
         with: { gradle-version: 8.7 }
       - name: Unit tests (analyzer, importer)
         run: gradle :app:testDebugUnitTest --stacktrace
+      - name: Build exec-spike (ARM64 test executable) with the NDK
+        run: |
+          NDK="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-}}"
+          [ -d "$NDK" ] || { echo "Android NDK not found"; exit 2; }
+          CC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+          mkdir -p app/src/main/assets
+          "$CC" -O2 -pie build-system/exec-spike/spike.c -o app/src/main/assets/exec-spike
+          scripts/verify-elf-arch.sh app/src/main/assets/exec-spike
       - name: Debug APK (arm64-v8a)
         run: gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4

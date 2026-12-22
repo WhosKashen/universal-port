@@ -105,6 +105,14 @@ class ComponentsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun runCompatSpike() {
+        spikeResult = "Running Box64 test (this can take a while)..."
+        viewModelScope.launch(Dispatchers.IO) {
+            val r = com.universalport.components.CompatSpike.run(getApplication())
+            withContext(Dispatchers.Main) { spikeResult = (if (r.ok) "PASS\n" else "FAIL\n") + r.detail }
+        }
+    }
+
     fun dismissMessage() { message = null }
     fun log(): String = logLines.takeLast(200).joinToString("\n")
 }

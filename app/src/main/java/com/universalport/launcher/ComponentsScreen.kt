@@ -2,6 +2,8 @@ package com.universalport.launcher
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -62,7 +64,7 @@ fun ComponentsScreen(vm: ComponentsViewModel) {
 @Composable
 fun SettingsScreen(vm: ComponentsViewModel) {
     val s: AppSettings = vm.settings
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SwitchRow("Wi-Fi-only downloads", s.wifiOnlyDownloads) { vm.updateSettings(s.copy(wifiOnlyDownloads = it)) }
         SwitchRow("Automatic component updates", s.autoUpdateComponents) { vm.updateSettings(s.copy(autoUpdateComponents = it)) }
         SwitchRow("Download notifications", s.notifyDownloads) { vm.updateSettings(s.copy(notifyDownloads = it)) }
@@ -70,6 +72,7 @@ fun SettingsScreen(vm: ComponentsViewModel) {
         SwitchRow("Low-end optimization (off unless you enable it)", s.lowEndEnabled) { vm.updateSettings(s.copy(lowEndEnabled = it)) }
         Text("Diagnostics", style = MaterialTheme.typography.titleSmall)
         OutlinedButton(onClick = vm::runExecSpike) { Text("Run executable test") }
+        OutlinedButton(onClick = vm::runCompatSpike) { Text("Run Box64 test") }
         vm.spikeResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         Text("Settings are saved and survive restarts. Low-end options only take effect once a backend that supports them exists.", style = MaterialTheme.typography.bodySmall)
     }
